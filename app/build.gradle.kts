@@ -87,8 +87,8 @@ android {
         applicationId = "com.miauto.app"
         minSdk = 16
         targetSdk = 36
-        versionCode = 5
-        versionName = "0.1.4"
+        versionCode = 6
+        versionName = "1.4.1"
         setProperty("archivesBaseName", "${applicationId}_${versionName}")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         multiDexEnabled = true
@@ -161,6 +161,7 @@ android {
                 if (keyprops.containsKey("storePassword")) storePassword = keyprops.getProperty("storePassword")
                 if (keyprops.containsKey("keyAlias")) keyAlias = keyprops.getProperty("keyAlias")
                 if (keyprops.containsKey("keyPassword")) keyPassword = keyprops.getProperty("keyPassword")
+                if (keyprops.containsKey("storeType")) storeType = keyprops.getProperty("storeType")
             } else if (signingPropsFile.exists()) {
                 val props = Properties()
                 props.load(FileInputStream(signingPropsFile))

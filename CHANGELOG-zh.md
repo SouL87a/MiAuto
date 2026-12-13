@@ -1,3 +1,13 @@
+# MiAuto 1.4.1 — 2026-12-13
+
+## 32 位车机支持（armeabi-v7a 解锁）
+
+- 补回 `jniLibs/armeabi-v7a/{libovmsink.so, libusbio.so}`（取自 CarLink 1.5.3 原包，与本仓库 arm64 库为同一 SDK 构建，
+  JNI 注册类 `SinkNative`/`UsbNative` 与导出符号逐一核对）。32 位车机不再停在「CPU 架构不支持」页面。
+- 签名改用 AOSP platform testkey（公开密钥，原版 CarLink 应用即此签名）。在 testkey ROM（debug 版车机）上
+  可获得 signature 级权限；普通 ROM 上按普通应用安装。
+- CI：icar-sdk.dex 改由 `carlink-sdk` Release asset 下载注入；打 `v*` tag 自动构建并发布签名 APK。
+
 # MiAuto 0.1.4 — 2026-12-07
 
 ## 安装不再与 DiAuto 派生包冲突（#4）

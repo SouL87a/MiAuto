@@ -4,6 +4,7 @@ on:
   pull_request:
   push:
     branches: [ main ]
+    tags: [ 'v*' ]
   workflow_dispatch:
 
 # Cancel superseded runs on the same ref (e.g. a new push to an open PR).
@@ -61,6 +62,18 @@ jobs:
       # CI is therefore a compile / R8 / test check. Without the dex, injectIccoaDex is
       # skipped and the uploaded APK has no CarWith support — which is why the artifact is
       # labelled accordingly rather than presented as a release candidate.
+      - name: Download ICCOA SDK dex (release asset)
+        run: |
+          mkdir -p app/libs
+          if curl -fsSL --retry 3 \
+              "https://github.com/${{ github.repository }}/releases/download/carlink-sdk/icar-sdk.dex" \
+              -o app/libs/icar-sdk.dex; then
+            echo "icar-sdk.dex: $(stat -c%s app/libs/icar-sdk.dex) bytes — build will be functional"
+          else
+            rm -f app/libs/icar-sdk.dex
+            echo "::warning title=SDK dex missing::carlink-sdk release asset not found — building without CarWith support"
+          fi
+
       - name: Check for the ICCOA SDK dex
         run: |
           if [ -f app/libs/icar-sdk.dex ]; then
@@ -90,7 +103,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: miauto-github-release-apk-unsigned
+          name: miauto-github-release-apk
           path: app/build/outputs/apk/github/release/*.apk
           if-no-files-found: warn
 
@@ -139,3 +152,23 @@ jobs:
             app/build/reports/tests/testGithubDebugUnitTest
             app/build/test-results/testGithubDebugUnitTest
           if-no-files-found: warn
+
+  release:
+    name: Publish GitHub Release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download built APKs
+        uses: actions/download-artifact@v4
+        with:
+          pattern: miauto-*
+          merge-multiple: true
+          path: apks
+      - name: Publish
+        uses: softprops/action-gh-release@v2
+        with:
+          files: apks/*.apk
+          generate_release_notes: true
